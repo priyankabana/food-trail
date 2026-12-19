@@ -18,7 +18,11 @@ function randomPoints(count, seed) {
     value = (value * 16807) % 2147483647;
     return value / 2147483647;
   };
-  return Array.from({ length: count }, (_, id) => ({ id, lat: 18.4 + next() * 0.2, lng: 73.7 + next() * 0.3 }));
+  return Array.from({ length: count }, (_, id) => ({
+    id,
+    lat: 18.4 + next() * 0.2,
+    lng: 73.7 + next() * 0.3,
+  }));
 }
 
 // Checks every possible order. Only usable for very small lists.
@@ -50,7 +54,10 @@ describe('distanceKm', () => {
 describe('nearestNextRoute', () => {
   it('always moves to the closest unvisited stop', () => {
     const route = nearestNextRoute(onLine(0, 3, 1, 2), 0);
-    assert.deepEqual(route.map((s) => s.id), [0, 1, 2, 3]);
+    assert.deepEqual(
+      route.map((s) => s.id),
+      [0, 1, 2, 3],
+    );
   });
 });
 
@@ -74,16 +81,18 @@ describe('planBestRoute', () => {
   it('visits stops on a straight line from one end to the other', () => {
     const route = planBestRoute(onLine(4, 0, 3, 1, 2));
     const ids = route.map((s) => s.id);
-    assert.ok(
-      JSON.stringify(ids) === '[0,1,2,3,4]' || JSON.stringify(ids) === '[4,3,2,1,0]',
-      `got ${ids}`,
-    );
+    assert.ok(JSON.stringify(ids) === '[0,1,2,3,4]' || JSON.stringify(ids) === '[4,3,2,1,0]', `got ${ids}`);
   });
 
   it('keeps every stop exactly once', () => {
     const stops = randomPoints(12, 7);
-    const ids = planBestRoute(stops).map((s) => s.id).sort((x, y) => x - y);
-    assert.deepEqual(ids, stops.map((s) => s.id));
+    const ids = planBestRoute(stops)
+      .map((s) => s.id)
+      .sort((x, y) => x - y);
+    assert.deepEqual(
+      ids,
+      stops.map((s) => s.id),
+    );
   });
 
   it('is never longer than the original order', () => {

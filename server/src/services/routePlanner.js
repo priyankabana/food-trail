@@ -52,11 +52,7 @@ export function untangle(route) {
     improved = false;
     for (let i = 0; i < best.length - 1; i++) {
       for (let j = i + 1; j < best.length; j++) {
-        const candidate = [
-          ...best.slice(0, i),
-          ...best.slice(i, j + 1).reverse(),
-          ...best.slice(j + 1),
-        ];
+        const candidate = [...best.slice(0, i), ...best.slice(i, j + 1).reverse(), ...best.slice(j + 1)];
         // The tiny 1e-9 stops endless loops caused by rounding noise
         if (routeLengthKm(candidate) < routeLengthKm(best) - 1e-9) {
           best = candidate;
@@ -77,7 +73,5 @@ export function planBestRoute(stops) {
   for (let start = 0; start < stops.length; start++) {
     candidates.push(untangle(nearestNextRoute(stops, start)));
   }
-  return candidates.reduce((best, route) =>
-    routeLengthKm(route) < routeLengthKm(best) ? route : best,
-  );
+  return candidates.reduce((best, route) => (routeLengthKm(route) < routeLengthKm(best) ? route : best));
 }

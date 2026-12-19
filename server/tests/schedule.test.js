@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { buildSchedule, toMinutes, toTime, timingPenalty } from '../src/services/schedule.js';
 
 // Two stops 0.1 degrees of latitude apart = about 11.1 km
-const stop = (lat, extra = {}) => ({ lat, lng: 73.8, minutesToSpend: 30, opensAt: '', closesAt: '', ...extra });
+const stop = (lat, extra = {}) => ({
+  lat,
+  lng: 73.8,
+  minutesToSpend: 30,
+  opensAt: '',
+  closesAt: '',
+  ...extra,
+});
 
 describe('time helpers', () => {
   it('converts between "HH:MM" and minutes', () => {
@@ -15,7 +22,10 @@ describe('time helpers', () => {
 
 describe('buildSchedule', () => {
   it('adds travel time and time spent at each stop', () => {
-    const [first, second] = buildSchedule([stop(18.5), stop(18.6)], { startTime: '10:00', travelMode: 'scooter' });
+    const [first, second] = buildSchedule([stop(18.5), stop(18.6)], {
+      startTime: '10:00',
+      travelMode: 'scooter',
+    });
 
     assert.equal(first.arriveAt, '10:00');
     assert.equal(first.leaveAt, '10:30');

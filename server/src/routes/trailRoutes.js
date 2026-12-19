@@ -2,12 +2,7 @@ import { Router } from 'express';
 import * as trails from '../controllers/trailController.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import {
-  trailSchema,
-  trailUpdateSchema,
-  stopSchema,
-  stopUpdateSchema,
-} from '../validators/trailSchemas.js';
+import { trailSchema, trailUpdateSchema, stopSchema, stopUpdateSchema } from '../validators/trailSchemas.js';
 
 const router = Router();
 

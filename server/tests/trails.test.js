@@ -72,7 +72,13 @@ describe('Trails API', () => {
     assert.equal(bad.status, 400);
     assert.deepEqual(bad.body.error.details.map((d) => d.field).sort(), ['lat', 'name', 'opensAt']);
 
-    const backwards = await addStop(body._id, { name: 'Cafe', lat: 18.5, lng: 73.8, opensAt: '14:00', closesAt: '10:00' });
+    const backwards = await addStop(body._id, {
+      name: 'Cafe',
+      lat: 18.5,
+      lng: 73.8,
+      opensAt: '14:00',
+      closesAt: '10:00',
+    });
     assert.equal(backwards.status, 400);
     assert.equal(backwards.body.error.details[0].message, 'Closing time must be after opening time');
   });
@@ -106,13 +112,16 @@ describe('Trails API', () => {
     assert.ok(['West,West,East,East', 'East,East,West,West'].includes(sides.join(',')));
 
     const saved = await Trail.findById(id);
-    assert.deepEqual(saved.stops.map((s) => s.name), res.body.stops.map((s) => s.name));
+    assert.deepEqual(
+      saved.stops.map((s) => s.name),
+      res.body.stops.map((s) => s.name),
+    );
   });
 
   it('chooses the route direction that avoids a closed place', async () => {
     // Same distance both ways, but "Early bird" closes at 10:30, so it must come first
     const id = await trailWithStops([
-      { name: 'Late night', lat: 18.5, lng: 73.80, opensAt: '', closesAt: '' },
+      { name: 'Late night', lat: 18.5, lng: 73.8, opensAt: '', closesAt: '' },
       { name: 'Middle', lat: 18.5, lng: 73.81 },
       { name: 'Early bird', lat: 18.5, lng: 73.82, closesAt: '10:30' },
     ]);
@@ -126,6 +135,20 @@ describe('Trails API', () => {
     await request(app).post(`/api/trails/${id}/plan`).set('Authorization', auth);
     const res = await addStop(id, { name: 'New place', lat: 18.53, lng: 73.86 });
     assert.equal(res.body.plan, null);
+  });
+
+  it('keeps the plan when only a name changes, but clears it when a stop moves', async () => {
+    const id = await trailWithStops();
+    await request(app).post(`/api/trails/${id}/plan`).set('Authorization', auth);
+    const stop = (await Trail.findById(id)).stops[0];
+    const editStop = (body) =>
+      request(app).patch(`/api/trails/${id}/stops/${stop._id}`).set('Authorization', auth).send(body);
+
+    const renamed = await editStop({ name: 'Renamed', lat: stop.lat, lng: stop.lng });
+    assert.notEqual(renamed.body.plan, null);
+
+    const moved = await editStop({ lat: stop.lat + 0.01 });
+    assert.equal(moved.body.plan, null);
   });
 
   it('marks a stop as visited and edits the trail', async () => {
@@ -175,10 +198,14 @@ describe('Trails API', () => {
     const id = await trailWithStops();
     const stopId = (await Trail.findById(id)).stops[0]._id;
 
-    const afterStop = await request(app).delete(`/api/trails/${id}/stops/${stopId}`).set('Authorization', auth);
+    const afterStop = await request(app)
+      .delete(`/api/trails/${id}/stops/${stopId}`)
+      .set('Authorization', auth);
     assert.equal(afterStop.body.stops.length, 3);
 
-    const missingStop = await request(app).delete(`/api/trails/${id}/stops/${stopId}`).set('Authorization', auth);
+    const missingStop = await request(app)
+      .delete(`/api/trails/${id}/stops/${stopId}`)
+      .set('Authorization', auth);
     assert.equal(missingStop.status, 404);
 
     const deleted = await request(app).delete(`/api/trails/${id}`).set('Authorization', auth);

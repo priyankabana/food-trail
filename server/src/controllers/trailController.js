@@ -93,7 +93,7 @@ export async function updateStop(req, res) {
   const trail = await findMyTrail(req);
   const stop = findStop(trail, req.params.stopId);
   stop.set(req.body);
-  if ('lat' in req.body || 'lng' in req.body) trail.plan = null; // the place moved
+  if (stop.isModified('lat') || stop.isModified('lng')) trail.plan = null; // the place moved
   await trail.save();
   res.json(withSummary(trail));
 }
@@ -121,8 +121,7 @@ export async function planRoute(req, res) {
   // A route and its reverse are equally long, so we pick the direction
   // that fits the opening hours better (fewer closed places, less waiting).
   const reversed = [...shortest].reverse();
-  const bestOrder =
-    timingPenalty(reversed, trail) < timingPenalty(shortest, trail) ? reversed : shortest;
+  const bestOrder = timingPenalty(reversed, trail) < timingPenalty(shortest, trail) ? reversed : shortest;
 
   trail.stops = bestOrder.map((stop) => stop.toObject());
   trail.plan = {

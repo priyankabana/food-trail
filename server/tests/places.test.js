@@ -17,8 +17,7 @@ describe('Place search API', () => {
   after(stopDb);
   afterEach(() => mock.restoreAll());
 
-  const search = (q) =>
-    request(app).get('/api/places/search').query({ q }).set('Authorization', auth);
+  const search = (q) => request(app).get('/api/places/search').query({ q }).set('Authorization', auth);
 
   it('needs at least 3 characters', async () => {
     const res = await search('ab');
