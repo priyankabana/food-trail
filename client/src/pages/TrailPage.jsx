@@ -59,16 +59,8 @@ export default function TrailPage() {
     setPlanning(true);
     try {
       const planned = await api(`/trails/${id}/plan`, { method: 'POST' });
-      setPreviousRoute(trail.stops.map((stop) => [stop.lat, stop.lng]));
-      setTrail(planned);
-      const savedKm = planned.plan.kmBefore - planned.plan.kmAfter;
-      setNotice({
-        type: 'success',
-        text:
-          savedKm > 0.05
-            ? `Route planned! You save ${savedKm.toFixed(1)} km.`
-            : 'Your order was already the shortest.',
-      });
+      setPreviousRoute(trail.stops.map((stop) => [stop.lat, stop.lng])); // drawn as a dashed line
+      setTrail(planned); // the summary box now shows "28.9 km → 8.1 km"
     } catch (err) {
       setNotice({ type: 'error', text: err.message });
     } finally {
