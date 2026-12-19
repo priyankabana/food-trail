@@ -280,6 +280,20 @@ npm run build                      # builds the React app into client/dist
 NODE_ENV=production npm start      # one server for the API and the app, on http://localhost:5050
 ```
 
+### Deploying for free (Render + MongoDB Atlas)
+
+The live demo runs on a free [Render](https://render.com) web service with a free [MongoDB Atlas](https://www.mongodb.com/atlas) database.
+All Render settings are in [`render.yaml`](render.yaml).
+
+1. **MongoDB Atlas:** create a free cluster and a database user. Under _Network Access_, allow `0.0.0.0/0`
+   (Render's free servers do not have a fixed address). Copy the connection string and add the database name
+   after `.mongodb.net/`, like this: `...mongodb.net/food-trail?retryWrites=...`
+2. **Render:** _New_ → _Blueprint_ → choose this repository → paste the connection string as `MONGO_URI` → _Deploy_.
+
+Render then installs everything, builds the React app and starts one server for the API and the app.
+It creates `JWT_SECRET` by itself. The demo account is reset each time the server starts,
+so every visitor gets the same sample trail to plan.
+
 ### Other commands
 
 | Command          | What it does                                  |
