@@ -60,9 +60,12 @@ export default function TrailMap({ stops, previousRoute, newLocation, onPick }) 
     <div className="map-wrapper">
       {onPick && <p className="map-hint">Tap the map to set the place’s location</p>}
       <MapContainer center={INDIA_CENTER} zoom={5} className={`map ${onPick ? 'map-picking' : ''}`}>
+        {/* OpenStreetMap's rules ask websites to say who they are, so map images send our site's
+            address (only the domain, never the page) */}
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          referrerPolicy="strict-origin-when-cross-origin"
         />
         {/* The order before "Plan best route", as a grey dashed line */}
         {previousRoute && (
