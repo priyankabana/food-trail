@@ -48,6 +48,14 @@ describe('buildSchedule', () => {
     assert.match(entry.note, /Closes at 09:00/);
   });
 
+  it('a place with no opening hours is always ok, even late at night', () => {
+    const [entry] = buildSchedule([stop(18.5, { opensAt: '', closesAt: '' })], { startTime: '23:45' });
+    assert.equal(entry.arriveAt, '23:45');
+    assert.equal(entry.status, 'ok');
+    assert.equal(entry.waitMinutes, 0);
+    assert.equal(entry.note, '');
+  });
+
   it('walking is slower than a scooter', () => {
     const walk = buildSchedule([stop(18.5), stop(18.6)], { travelMode: 'walk' })[1];
     const scooter = buildSchedule([stop(18.5), stop(18.6)], { travelMode: 'scooter' })[1];

@@ -77,6 +77,33 @@ export async function deleteTrail(req, res) {
   res.status(204).end();
 }
 
+const COPY_SUFFIX = ' (copy)';
+const MAX_TITLE_LENGTH = 60; // same limit as the Trail model
+
+// POST /api/trails/:id/duplicate
+// Copies one of my trails: same settings and stops, every stop not visited, no plan.
+export async function duplicateTrail(req, res) {
+  const original = await findMyTrail(req);
+  const baseTitle = original.title.slice(0, MAX_TITLE_LENGTH - COPY_SUFFIX.length).trimEnd();
+
+  const copy = await Trail.create({
+    user: req.user._id,
+    title: baseTitle + COPY_SUFFIX,
+    city: original.city,
+    startTime: original.startTime,
+    travelMode: original.travelMode,
+    budget: original.budget,
+    // Without _id, so the copied stops get their own ids
+    stops: original.stops.map((stop) => {
+      const fields = stop.toObject();
+      delete fields._id;
+      return { ...fields, visited: false };
+    }),
+    plan: null,
+  });
+  res.status(201).json(withSummary(copy));
+}
+
 // POST /api/trails/:id/stops
 export async function addStop(req, res) {
   const trail = await findMyTrail(req);

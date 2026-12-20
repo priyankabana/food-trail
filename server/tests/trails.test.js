@@ -194,6 +194,66 @@ describe('Trails API', () => {
     assert.deepEqual(list.body, []);
   });
 
+  const duplicate = (trailId, authHeader = auth) =>
+    request(app).post(`/api/trails/${trailId}/duplicate`).set('Authorization', authHeader);
+
+  it('duplicates a trail with its settings and stops, unvisited and unplanned', async () => {
+    const id = await trailWithStops();
+    await request(app)
+      .patch(`/api/trails/${id}`)
+      .set('Authorization', auth)
+      .send({ startTime: '08:30', travelMode: 'walk', budget: 500 });
+    await request(app).post(`/api/trails/${id}/plan`).set('Authorization', auth);
+    const original = await Trail.findById(id);
+    await request(app)
+      .patch(`/api/trails/${id}/stops/${original.stops[0]._id}`)
+      .set('Authorization', auth)
+      .send({ visited: true });
+
+    const res = await duplicate(id);
+    assert.equal(res.status, 201);
+    assert.notEqual(res.body._id, id);
+    assert.equal(res.body.title, 'Pune food day (copy)');
+    assert.equal(res.body.city, 'Pune');
+    assert.equal(res.body.startTime, '08:30');
+    assert.equal(res.body.travelMode, 'walk');
+    assert.equal(res.body.budget, 500);
+    assert.equal(res.body.plan, null);
+    assert.deepEqual(
+      res.body.stops.map((s) => s.name),
+      original.stops.map((s) => s.name),
+    );
+    assert.ok(res.body.stops.every((s) => s.visited === false));
+    const originalStopIds = original.stops.map((s) => s._id.toString());
+    assert.ok(res.body.stops.every((s) => !originalStopIds.includes(s._id)));
+
+    // The original is unchanged
+    const after = await Trail.findById(id);
+    assert.equal(after.title, 'Pune food day');
+    assert.notEqual(after.plan, null);
+    assert.equal(after.stops[0].visited, true);
+
+    const list = await request(app).get('/api/trails').set('Authorization', auth);
+    assert.equal(list.body.length, 2);
+  });
+
+  it('keeps the copied title within 60 characters', async () => {
+    const { body } = await createTrail({ title: 'A'.repeat(60) });
+    const res = await duplicate(body._id);
+    assert.equal(res.status, 201);
+    assert.ok(res.body.title.length <= 60);
+    assert.ok(res.body.title.endsWith(' (copy)'));
+  });
+
+  it("cannot duplicate another user's trail", async () => {
+    const id = await trailWithStops();
+    const otherUser = await signUp();
+
+    const res = await duplicate(id, otherUser);
+    assert.equal(res.status, 404);
+    assert.equal(await Trail.countDocuments(), 1);
+  });
+
   it('deletes a stop, then the trail', async () => {
     const id = await trailWithStops();
     const stopId = (await Trail.findById(id)).stops[0]._id;

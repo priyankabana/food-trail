@@ -1,4 +1,4 @@
-// Finds a short order to visit a list of stops.
+ // Finds a short order to visit a list of stops.
 // A stop only needs { lat, lng } here.
 
 const EARTH_RADIUS_KM = 6371;

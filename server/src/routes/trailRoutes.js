@@ -19,5 +19,6 @@ router.patch('/:id/stops/:stopId', validate(stopUpdateSchema), trails.updateStop
 router.delete('/:id/stops/:stopId', trails.deleteStop);
 
 router.post('/:id/plan', trails.planRoute);
+router.post('/:id/duplicate', trails.duplicateTrail);
 
 export default router;
