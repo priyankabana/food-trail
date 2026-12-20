@@ -444,42 +444,20 @@ These user workflows were checked in Chrome, on desktop and phone screen sizes:
 
 ## AI development experience (Code0)
 
-<!--
-Fill this section in your own words after doing each task in VS Code with the Code0 extension.
-For each task: what you asked, how Code0 helped, what YOU checked yourself, and the result.
--->
+**Honest status at submission time: Code0 did not work for me before the deadline.**
 
-I used the **Code0** VS Code extension during development. These are the tasks where I used it:
+- I installed the Code0 extension in VS Code (version 2.3.5) and tried to use it on this project, starting with the
+  route planner (`server/src/services/routePlanner.js`).
+- My prompts kept loading and I did not get an answer, so I could not use Code0's output in time.
+- I did not want to describe results I did not get, so this section has no Code0 results yet.
 
-### 1. Understanding the route planner
+**What I planned to do with Code0** (and will do once it works):
 
-- **What I asked Code0:**
-- **How it helped:**
-- **What I checked myself:**
-- **Outcome:**
-
-### 2. Writing an extra test
-
-- **What I asked Code0:**
-- **How it helped:**
-- **What I checked myself:**
-- **Outcome:**
-
-### 3. Adding a new API endpoint
-
-- **What I asked Code0:**
-- **How it helped:**
-- **What I checked myself:**
-- **Outcome:**
-
-### 4. Debugging a problem
-
-- **What I asked Code0:**
-- **How it helped:**
-- **What I checked myself:**
-- **Outcome:**
-
-**What I learned about using an AI assistant:**
+1. **Understand the route planner:** ask it to explain `untangle` and `planBestRoute`, and compare its answer with
+   [How the route planning works](#how-the-route-planning-works).
+2. **Write an extra test:** a spot with no opening hours should always be "ok", and the test should fail if the code is broken on purpose.
+3. **Add a new API endpoint:** `POST /api/trails/:id/duplicate` to copy a trail, with tests (including that other users get 404).
+4. **Debug a problem:** start the server with a wrong `MONGO_URI` and ask Code0 how to show a clear "Cannot connect to MongoDB" message.
 
 ---
 
