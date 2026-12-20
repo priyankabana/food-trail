@@ -6,7 +6,7 @@ services:
     name: food-trail
     runtime: node
     plan: free
-    region: singapore
+    region: virginia # same region as the MongoDB Atlas database, so database calls are fast
     # Install the server (without dev tools) and the client (with Vite), then build the React app
     buildCommand: npm ci --prefix server && npm ci --prefix client --include=dev && npm run build
     # Everyone shares the demo account, so it is reset each time the server starts
