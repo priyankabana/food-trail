@@ -23,3 +23,8 @@ services:
         generateValue: true # Render creates a long random secret
       - key: CLIENT_URL
         value: https://food-trail.onrender.com
+      # "Continue with Google". The Client ID is public: every page with a Google button shows it.
+      - key: GOOGLE_CLIENT_ID
+        value: 956788459267-1dmf5j72nfm6qqmqu640l7rqd9316m1f.apps.googleusercontent.com
+      - key: VITE_GOOGLE_CLIENT_ID # read by the React app while it is being built
+        value: 956788459267-1dmf5j72nfm6qqmqu640l7rqd9316m1f.apps.googleusercontent.com
