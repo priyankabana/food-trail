@@ -384,6 +384,8 @@ These user workflows were checked in Chrome, on desktop and phone screen sizes:
 - Searching "Kalyan Bhel" finds the place, adds it, and clears the old plan
 - Ticking "Visited" updates the progress
 - Opening a trail that does not exist shows "Trail not found"
+- The "Continue with Google" button loads on the login and sign-up pages (on the computer and on the live site), and the security headers block nothing
+- The privacy policy and terms pages open without logging in
 - No unexpected errors in the browser console
 
 ### Bugs found and fixed during development
