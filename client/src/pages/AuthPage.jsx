@@ -107,6 +107,10 @@ export default function AuthPage({ mode }) {
         </button>
 
         <GoogleButton onCredential={handleGoogle} onError={(message) => setError({ message, details: [] })} />
+        <p className="muted small center">
+          By continuing you agree to the <Link to="/terms">Terms</Link> and{' '}
+          <Link to="/privacy">Privacy policy</Link>.
+        </p>
 
         <p className="muted small center">
           {isSignUp ? 'Already have an account? ' : 'New here? '}

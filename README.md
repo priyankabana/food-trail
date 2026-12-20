@@ -47,6 +47,7 @@ On the day itself, you follow the route and tick off each place as you visit it.
 - **Warnings:** closed when you arrive, arriving before opening time (with the wait time shown), and going over budget.
 - **Map:** numbered pins and the route line. After planning, the old route is shown as a grey dashed line, so you can see the difference.
 - **Clear errors:** every form shows the exact problem under the field that has it.
+- **Privacy policy and terms pages** in plain English, open to everyone (`/privacy`, `/terms`).
 - **Works on phones:** on small screens the map moves to the top.
 
 ## User workflow
@@ -286,7 +287,8 @@ npm run seed
 Without these settings the app works normally; the Google button is simply hidden.
 
 1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project.
-2. _APIs & Services_ → _OAuth consent screen_: app name, support email, audience **External**. Then **Publish app**
+2. _APIs & Services_ → _OAuth consent screen_: app name, support email, audience **External**. Google also asks for a home page,
+   a privacy policy and terms: the app has public pages for these at `/privacy` and `/terms`. Then **Publish app**
    (otherwise only the test users you list can sign in).
 3. _Clients_ → _Create client_ → **Web application**. Under _Authorized JavaScript origins_ add `http://localhost:5173`,
    `http://localhost` and your live address (for example `https://food-trail.onrender.com`).

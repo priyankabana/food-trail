@@ -316,6 +316,20 @@ p.badge {
   min-height: 44px; /* keeps the space while Google's button loads */
 }
 
+/* ---------- Privacy policy and terms ---------- */
+.legal {
+  max-width: 720px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+.legal h2 {
+  margin: 22px 0 6px;
+  font-size: 1.05rem;
+}
+.legal ul {
+  padding-left: 20px;
+}
+
 /* ---------- My trails ---------- */
 .page-header {
   display: flex;
