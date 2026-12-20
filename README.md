@@ -11,7 +11,7 @@ tells you what time you will reach each place, and warns you if a place will be 
 _The demo trail has 8 real food places in Pune. Planning the route brings it from **28.9 km down to 8.1 km**,
 and the "closed when you arrive" warning goes away._
 
-**Live demo: [food-trail.onrender.com](https://food-trail.onrender.com)**. Log in with `demo@foodtrail.app` / `demo1234`, or create your own account.
+**Live demo: [food-trail.onrender.com](https://food-trail.onrender.com)**. Log in with `demo@foodtrail.app` / `demo1234` (it has food trails in 7 Indian cities), or create your own account.
 _It runs on a free server that sleeps when nobody is using it, so the first visit can take about a minute to load._
 
 ---
@@ -55,7 +55,8 @@ On the day itself, you follow the route and tick off each place as you visit it.
 Sign up / log in  →  Create a trail  →  Add food spots  →  Plan best route  →  Follow it and tick off spots
 ```
 
-A demo account with a sample Pune trail is included (see [Setup](#setup-and-installation)).
+A demo account is included with sample food trails in **7 cities**: Pune, Mumbai, Delhi, Bengaluru, Hyderabad, Kolkata and Chennai
+(41 real places; see [Setup](#setup-and-installation)).
 
 ---
 
@@ -153,7 +154,8 @@ food-trail/
 │   │   ├── services/             routePlanner, schedule, placeSearch, googleAuth (the main logic)
 │   │   ├── app.js                builds the Express app
 │   │   ├── server.js             connects to MongoDB and starts the server
-│   │   └── seed.js               creates the demo account and sample trail
+│   │   ├── seed.js               creates the demo account and its sample trails
+│   │   └── demoTrails.json       the sample trails: 41 real food places in 7 cities
 │   └── tests/                    automated tests
 └── docs/screenshots/
 ```
@@ -264,7 +266,7 @@ npm run install:all
 cp server/.env.example server/.env        # Windows: copy server\.env.example server\.env
 #    then open server/.env and set JWT_SECRET to any long random text
 
-# 4. (Optional) Add the demo account and the sample Pune trail
+# 4. (Optional) Add the demo account and sample trails for 7 cities
 npm run seed
 ```
 
@@ -330,7 +332,7 @@ All Render settings are in [`render.yaml`](render.yaml).
 
 Render then installs everything, builds the React app and starts one server for the API and the app.
 It creates `JWT_SECRET` by itself. The Google Client ID is written in `render.yaml`, because it is public.
-The demo account is reset each time the server starts, so every visitor gets the same sample trail to plan.
+The demo account is reset each time the server starts, so every visitor gets the same sample trails to plan.
 
 ### Other commands
 
@@ -339,7 +341,7 @@ The demo account is reset each time the server starts, so every visitor gets the
 | `npm test`       | Runs all automated tests                      |
 | `npm run lint`   | Checks the code with ESLint                   |
 | `npm run format` | Formats the code with Prettier                |
-| `npm run seed`   | Resets the demo account and sample trail      |
+| `npm run seed`   | Resets the demo account and sample trails     |
 
 ---
 
@@ -347,7 +349,7 @@ The demo account is reset each time the server starts, so every visitor gets the
 
 ### Automated tests: `npm test`
 
-**47 tests, all passing.** They use a temporary in-memory MongoDB, so they never touch your real data.
+**49 tests, all passing.** They use a temporary in-memory MongoDB, so they never touch your real data.
 (The first run downloads a MongoDB binary once, which can take a minute.)
 
 | Test file                | What it checks                                                                                         |
@@ -356,12 +358,13 @@ The demo account is reset each time the server starts, so every visitor gets the
 | `schedule.test.js`       | Arrival and leaving times; waiting for opening time; "closed" warning; walking slower than scooter       |
 | `auth.test.js`           | Sign-up, password hashing, duplicate email, login, protected routes, broken JSON, unknown routes        |
 | `google.test.js`         | Continue with Google: new account, same account next time, joining an existing account with the same email, no password login for Google accounts, fake token, unverified email, missing token, turned off without a Client ID (Google's check is faked) |
+| `demoTrails.test.js`     | The sample trails pass the same API and database rules as user input, and planning makes every one of them shorter |
 | `trails.test.js`         | Create, read, update and delete for trails and stops; validation; 15-stop limit; planning saves the new order in MongoDB; direction choice by opening times; privacy between users; ignoring fields users may not change |
 | `places.test.js`         | Place search results and caching, and a 502 when the service is down (the internet call is faked)      |
 
 ```
-ℹ tests 47
-ℹ pass 47
+ℹ tests 49
+ℹ pass 49
 ℹ fail 0
 ```
 

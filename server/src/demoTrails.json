@@ -1,0 +1,71 @@
+[
+  {"title":"Pune food day","city":"Pune","startTime":"09:30","travelMode":"scooter","budget":2500,
+    "stops": [
+      {"name":"Vaishali","category":"Restaurant","lat":18.520848,"lng":73.8412179,"mustTry":"SPDP and filter coffee","cost":250,"minutesToSpend":45,"opensAt":"07:30","closesAt":"22:30"},
+      {"name":"Kayani Bakery","category":"Bakery","lat":18.514857,"lng":73.8800072,"mustTry":"Shrewsbury biscuits","cost":300,"minutesToSpend":20,"opensAt":"07:30","closesAt":"13:00"},
+      {"name":"Cafe Good Luck","category":"Cafe","lat":18.5172995,"lng":73.8414591,"mustTry":"Bun maska with Irani chai","cost":150,"minutesToSpend":30,"opensAt":"07:00","closesAt":"23:30"},
+      {"name":"German Bakery","category":"Cafe","lat":18.5396234,"lng":73.8873711,"mustTry":"Cheesecake","cost":400,"minutesToSpend":40,"opensAt":"08:00","closesAt":"23:00"},
+      {"name":"Chitale Bandhu Mithaiwale","category":"Dessert","lat":18.5135592,"lng":73.8536522,"mustTry":"Bakarwadi","cost":250,"minutesToSpend":15,"opensAt":"08:00","closesAt":"13:00"},
+      {"name":"Vohuman Cafe","category":"Cafe","lat":18.5324382,"lng":73.8768496,"mustTry":"Cheese omelette","cost":200,"minutesToSpend":30,"opensAt":"07:00","closesAt":"12:30"},
+      {"name":"Shreyas","category":"Restaurant","lat":18.5194183,"lng":73.8440083,"mustTry":"Maharashtrian thali","cost":450,"minutesToSpend":60,"opensAt":"11:30","closesAt":"15:30"},
+      {"name":"Marz-O-Rin","category":"Cafe","lat":18.5165106,"lng":73.8790851,"mustTry":"Cold coffee","cost":200,"minutesToSpend":20,"opensAt":"09:00","closesAt":"22:30"}
+    ]
+  },
+  {"title":"Mumbai: Colaba to Matunga","city":"Mumbai","startTime":"08:30","travelMode":"car","budget":2000,
+    "stops": [
+      {"name":"Swati Snacks","category":"Restaurant","lat":18.9664905,"lng":72.8134201,"mustTry":"Panki","cost":400,"minutesToSpend":45,"opensAt":"11:00","closesAt":"22:30"},
+      {"name":"Britannia & Co.","category":"Restaurant","lat":18.9344727,"lng":72.8403579,"mustTry":"Berry pulao","cost":650,"minutesToSpend":60,"opensAt":"12:00","closesAt":"16:00"},
+      {"name":"Aaswad","category":"Restaurant","lat":19.0256504,"lng":72.8405857,"mustTry":"Misal pav","cost":200,"minutesToSpend":30,"opensAt":"08:00","closesAt":"22:30"},
+      {"name":"Cafe Leopold","category":"Cafe","lat":18.9227115,"lng":72.831763,"mustTry":"Cold coffee","cost":350,"minutesToSpend":40,"opensAt":"07:30","closesAt":"23:30"},
+      {"name":"Cafe Madras","category":"Restaurant","lat":19.0276726,"lng":72.8550473,"mustTry":"Kanjeevaram idli and filter coffee","cost":200,"minutesToSpend":30,"opensAt":"07:00","closesAt":"22:00"},
+      {"name":"Kyani & Co.","category":"Cafe","lat":18.9441069,"lng":72.8287886,"mustTry":"Bun maska and Irani chai","cost":150,"minutesToSpend":30,"opensAt":"07:00","closesAt":"21:00"}
+    ]
+  },
+  {"title":"Delhi: Old Delhi to Khan Market","city":"Delhi","startTime":"09:30","travelMode":"car","budget":1500,
+    "stops": [
+      {"name":"Indian Coffee House","category":"Cafe","lat":28.6306895,"lng":77.2160507,"mustTry":"Filter coffee and dosa","cost":150,"minutesToSpend":30,"opensAt":"09:00","closesAt":"21:00"},
+      {"name":"Karim's","category":"Restaurant","lat":28.6494286,"lng":77.2337411,"mustTry":"Mutton korma","cost":500,"minutesToSpend":45,"opensAt":"09:00","closesAt":"23:30"},
+      {"name":"Khan Chacha","category":"Street food","lat":28.6006978,"lng":77.2273002,"mustTry":"Seekh kebab roll","cost":350,"minutesToSpend":20,"opensAt":"12:00","closesAt":"23:00"},
+      {"name":"Old Famous Jalebi Wala","category":"Dessert","lat":28.6560137,"lng":77.2334875,"mustTry":"Hot jalebi","cost":100,"minutesToSpend":15,"opensAt":"09:00","closesAt":"22:00"},
+      {"name":"Saravana Bhavan","category":"Restaurant","lat":28.6269495,"lng":77.2197453,"mustTry":"Masala dosa","cost":300,"minutesToSpend":40,"opensAt":"08:00","closesAt":"22:30"}
+    ]
+  },
+  {"title":"Bengaluru breakfast trail","city":"Bengaluru","startTime":"07:30","travelMode":"scooter","budget":1000,
+    "stops": [
+      {"name":"Brahmin's Coffee Bar","category":"Cafe","lat":12.9539396,"lng":77.5688104,"mustTry":"Idli vada and filter coffee","cost":100,"minutesToSpend":20,"opensAt":"06:00","closesAt":"12:00"},
+      {"name":"Veena Stores","category":"Street food","lat":13.0056696,"lng":77.5692888,"mustTry":"Idli and vada","cost":100,"minutesToSpend":20,"opensAt":"07:00","closesAt":"12:00"},
+      {"name":"Vidyarthi Bhavan","category":"Restaurant","lat":12.9450065,"lng":77.5714721,"mustTry":"Masala dosa","cost":150,"minutesToSpend":30,"opensAt":"06:30","closesAt":"20:00"},
+      {"name":"CTR (Shri Sagar)","category":"Restaurant","lat":12.9982568,"lng":77.5694946,"mustTry":"Benne masala dosa","cost":150,"minutesToSpend":30,"opensAt":"07:30","closesAt":"12:30"},
+      {"name":"MTR (Mavalli Tiffin Rooms)","category":"Restaurant","lat":12.9551683,"lng":77.5855225,"mustTry":"Rava idli","cost":200,"minutesToSpend":45,"opensAt":"06:30","closesAt":"21:00"}
+    ]
+  },
+  {"title":"Hyderabad: biryani and chai","city":"Hyderabad","startTime":"10:00","travelMode":"car","budget":2000,
+    "stops": [
+      {"name":"Karachi Bakery","category":"Bakery","lat":17.3834635,"lng":78.4749018,"mustTry":"Fruit biscuits","cost":300,"minutesToSpend":15,"opensAt":"09:00","closesAt":"22:00"},
+      {"name":"Chutneys","category":"Restaurant","lat":17.4263318,"lng":78.4475017,"mustTry":"Steam dosa","cost":300,"minutesToSpend":40,"opensAt":"07:00","closesAt":"22:30"},
+      {"name":"Pista House","category":"Bakery","lat":17.3619884,"lng":78.4801587,"mustTry":"Haleem","cost":250,"minutesToSpend":20,"opensAt":"08:00","closesAt":"23:00"},
+      {"name":"Paradise","category":"Restaurant","lat":17.4417049,"lng":78.4874265,"mustTry":"Chicken biryani","cost":450,"minutesToSpend":45,"opensAt":"11:00","closesAt":"23:00"},
+      {"name":"Nimrah Cafe","category":"Cafe","lat":17.361389,"lng":78.4742856,"mustTry":"Irani chai and Osmania biscuits","cost":100,"minutesToSpend":20,"opensAt":"06:00","closesAt":"23:00"},
+      {"name":"Bawarchi","category":"Restaurant","lat":17.4062451,"lng":78.4976285,"mustTry":"Mutton biryani","cost":400,"minutesToSpend":45,"opensAt":"11:30","closesAt":"23:30"}
+    ]
+  },
+  {"title":"Kolkata: Park Street to College Street","city":"Kolkata","startTime":"10:30","travelMode":"walk","budget":2500,
+    "stops": [
+      {"name":"Flury's","category":"Cafe","lat":22.5527324,"lng":88.3525899,"mustTry":"Rum ball","cost":300,"minutesToSpend":30,"opensAt":"07:30","closesAt":"22:00"},
+      {"name":"Indian Coffee House","category":"Cafe","lat":22.576097,"lng":88.3638913,"mustTry":"Infusion coffee","cost":100,"minutesToSpend":45,"opensAt":"09:00","closesAt":"21:00"},
+      {"name":"Peter Cat","category":"Restaurant","lat":22.5524479,"lng":88.3526151,"mustTry":"Chelo kebab","cost":700,"minutesToSpend":60,"opensAt":"11:00","closesAt":"23:00"},
+      {"name":"K.C. Das","category":"Dessert","lat":22.56547,"lng":88.3515114,"mustTry":"Rosogolla","cost":100,"minutesToSpend":15,"opensAt":"08:00","closesAt":"22:00"},
+      {"name":"Arsalan","category":"Restaurant","lat":22.5438718,"lng":88.3659522,"mustTry":"Mutton biryani","cost":450,"minutesToSpend":45,"opensAt":"12:00","closesAt":"23:30"},
+      {"name":"Mocambo","category":"Restaurant","lat":22.5532467,"lng":88.3531768,"mustTry":"Devilled crab","cost":800,"minutesToSpend":45,"opensAt":"11:00","closesAt":"23:00"}
+    ]
+  },
+  {"title":"Chennai evening tiffin","city":"Chennai","startTime":"16:00","travelMode":"scooter","budget":1200,
+    "stops": [
+      {"name":"Saravana Bhavan","category":"Restaurant","lat":13.0543878,"lng":80.2562163,"mustTry":"Mini tiffin","cost":250,"minutesToSpend":40,"opensAt":"07:00","closesAt":"22:30"},
+      {"name":"Buhari Hotel","category":"Restaurant","lat":13.0141587,"lng":80.1934357,"mustTry":"Chicken 65","cost":400,"minutesToSpend":45,"opensAt":"12:00","closesAt":"23:00"},
+      {"name":"Karpagambal Mess","category":"Restaurant","lat":13.0327388,"lng":80.2712197,"mustTry":"Adai avial","cost":200,"minutesToSpend":30,"opensAt":"07:00","closesAt":"21:30"},
+      {"name":"Murugan Idli Shop","category":"Restaurant","lat":13.0425459,"lng":80.2353398,"mustTry":"Idli with four chutneys","cost":150,"minutesToSpend":30,"opensAt":"07:00","closesAt":"23:00"},
+      {"name":"Jannal Kadai","category":"Street food","lat":13.0328849,"lng":80.2700707,"mustTry":"Bajji through the window","cost":80,"minutesToSpend":15,"opensAt":"16:30","closesAt":"21:00"}
+    ]
+  }
+]

@@ -35,7 +35,8 @@ function withSummary(trail) {
 
 // GET /api/trails
 export async function listTrails(req, res) {
-  const trails = await Trail.find({ user: req.user._id }).sort({ updatedAt: -1 });
+  // Newest first. If two trails changed in the same millisecond, the newer one (higher _id) still comes first.
+  const trails = await Trail.find({ user: req.user._id }).sort({ updatedAt: -1, _id: -1 });
   res.json(
     trails.map((trail) => ({
       _id: trail._id,
