@@ -198,6 +198,7 @@ All endpoints start with `/api`. Everything except register, the two logins and 
 | PATCH  | `/trails/:id/stops/:stopId`       | Edit a stop or mark it as visited                |
 | DELETE | `/trails/:id/stops/:stopId`       | Remove a stop                                    |
 | POST   | `/trails/:id/plan`                | Put the stops in the shortest order and save it  |
+| POST   | `/trails/:id/duplicate`           | Copy one of my trails (title + " (copy)", nothing visited, no plan) |
 | GET    | `/places/search?q=kayani bakery`  | Search real places by name                       |
 | GET    | `/health`                         | Check that the server is running                 |
 
@@ -351,22 +352,22 @@ The demo account is reset each time the server starts, so every visitor gets the
 
 ### Automated tests: `npm test`
 
-**49 tests, all passing.** They use a temporary in-memory MongoDB, so they never touch your real data.
+**53 tests, all passing.** They use a temporary in-memory MongoDB, so they never touch your real data.
 (The first run downloads a MongoDB binary once, which can take a minute.)
 
 | Test file                | What it checks                                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `routePlanner.test.js`   | Distances; "nearest next"; untangling a crossing; every stop kept exactly once; never longer than the original order; **same result as brute force** on small trails |
-| `schedule.test.js`       | Arrival and leaving times; waiting for opening time; "closed" warning; walking slower than scooter       |
+| `schedule.test.js`       | Arrival and leaving times; waiting for opening time; "closed" warning; walking slower than scooter; a place with no opening hours is always "ok" |
 | `auth.test.js`           | Sign-up, password hashing, duplicate email, login, protected routes, broken JSON, unknown routes        |
 | `google.test.js`         | Continue with Google: new account, same account next time, joining an existing account with the same email, no password login for Google accounts, fake token, unverified email, missing token, turned off without a Client ID (Google's check is faked) |
 | `demoTrails.test.js`     | The sample trails pass the same API and database rules as user input, and planning makes every one of them shorter |
-| `trails.test.js`         | Create, read, update and delete for trails and stops; validation; 15-stop limit; planning saves the new order in MongoDB; direction choice by opening times; privacy between users; ignoring fields users may not change |
+| `trails.test.js`         | Create, read, update and delete for trails and stops; validation; 15-stop limit; planning saves the new order in MongoDB; direction choice by opening times; privacy between users; ignoring fields users may not change; copying a trail (settings and stops copied, nothing visited, no plan, title stays within 60 characters, other users get 404) |
 | `places.test.js`         | Place search results and caching, and a 502 when the service is down (the internet call is faked)      |
 
 ```
-ℹ tests 49
-ℹ pass 49
+ℹ tests 53
+ℹ pass 53
 ℹ fail 0
 ```
 
@@ -444,24 +445,64 @@ These user workflows were checked in Chrome, on desktop and phone screen sizes:
 
 ## AI development experience (Code0)
 
-**Honest status at submission time: Code0 did not work for me before the deadline.**
+I used the **Code0** VS Code extension (version 2.3.5) for the three tasks below. Getting it to run took some debugging first.
 
-- I installed the Code0 extension in VS Code (version 2.3.5) and asked it about the route planner in
-  `server/src/services/routePlanner.js`: _"Explain step by step how planBestRoute works. Why is the planned route never
-  longer than the original order? What does the untangle step do?"_
-- Code0 answered with `API Error: 400`. The command-line engine it runs on my Mac (version 2.1.94) was too old for the
-  AI model it uses; version 2.1.280 or newer was needed.
-- I tried to update that engine with Homebrew, but Homebrew first needs newer Xcode Command Line Tools for my macOS
-  version, so I could not fix it before the deadline.
-- I did not want to describe results I did not get, so this section has no Code0 results yet.
+### 0. Getting Code0 to run
 
-**What I planned to do with Code0** (and will do once it works):
+- **Problem 1:** my first prompt failed with `API Error: 400`. The command-line engine Code0 runs on my Mac (version 2.1.94)
+  was too old for its AI model (version 2.1.280 or newer was needed). Updating it with Homebrew did not work, because Homebrew
+  first needed newer Xcode Command Line Tools.
+- **Fix:** Code0 has a `code0.providerPaths` setting. Pointing it at a newer copy of the engine that was already on my Mac
+  (2.1.353) fixed it straight away, without restarting VS Code.
+- **Problem 2:** in a new VS Code window, Code0 said it could not find `planBestRoute` because **no folder was open**. It did not
+  guess: it listed where it had searched and only described how such functions usually work. Opening the project folder fixed it.
+  Once it also said its tools were "still connecting"; pressing **Retry** a few seconds later worked.
 
-1. **Understand the route planner:** ask it to explain `untangle` and `planBestRoute`, and compare its answer with
-   [How the route planning works](#how-the-route-planning-works).
-2. **Write an extra test:** a spot with no opening hours should always be "ok", and the test should fail if the code is broken on purpose.
-3. **Add a new API endpoint:** `POST /api/trails/:id/duplicate` to copy a trail, with tests (including that other users get 404).
-4. **Debug a problem:** start the server with a wrong `MONGO_URI` and ask Code0 how to show a clear "Cannot connect to MongoDB" message.
+### 1. Understanding the route planner
+
+- **What I asked Code0:** _"Explain step by step how planBestRoute in server/src/services/routePlanner.js works. Why is the
+  planned route never longer than the original order? What does the "untangle" step do?"_
+- **How it helped:** it read `routePlanner.js` and `trailController.js` and explained each step with line numbers: my own order
+  (untangled) is always one candidate, plus a "nearest next" route from every starting stop; each candidate is untangled with
+  2-opt, and the shortest one wins. The guarantee comes from two facts: untangle only accepts a strictly shorter route, and the
+  untangled original order is always one of the candidates. It also pointed to the test that checks this, and noted the cost
+  (about n³ steps per pass, fine for 15 stops).
+- **Checked:** its explanation matches [How the route planning works](#how-the-route-planning-works) above. It also noticed an
+  accidental space at the top of `routePlanner.js`, which was removed afterwards.
+- **Outcome:** a clear explanation of why "Plan best route" can never make a trail longer.
+
+### 2. Writing an extra test
+
+- **What I asked Code0:** _"Add a test to server/tests/schedule.test.js: a stop with empty opensAt and closesAt must always get
+  status 'ok', even when you arrive late at night. Follow the style of the existing tests, then run npm test."_
+- **How it helped:** it read the schedule code and the existing tests, then added the test next to the "already closed" test,
+  using the file's own `stop()` helper. The test arrives at 23:45 and checks: status "ok", no waiting time, no warning note.
+- **Checked:** `npm test` passed (50 tests at that point). Code0 also pointed out a limit of its own test: if someone removed
+  the empty-time checks in `schedule.js`, `toMinutes('')` would give `NaN`, every comparison with `NaN` is false, so the status
+  would still be "ok" and the test would still pass. The test does catch the more likely bug of reading an empty time as midnight.
+- **Outcome:** one more test, 50 passing.
+
+### 3. Adding a new API endpoint
+
+- **What I asked Code0:** _"Add POST /api/trails/:id/duplicate that copies one of my trails: same settings and stops,
+  title + " (copy)" (keep the title within 60 characters), every stop not visited, plan cleared. Use findMyTrail so users can
+  only copy their own trails. Add tests in server/tests/trails.test.js, including that another user gets 404. Then run npm test."_
+- **How it helped:** because this is a new feature, Code0 first wrote a plan and **waited for my approval** in its panel. After
+  I approved it, it added `duplicateTrail` to `trailController.js`, the route in `trailRoutes.js`, and three tests: the copy
+  keeps the settings and stop order, resets "visited", gets new stop ids and no plan, and the original stays unchanged; a
+  60-character title still fits; another user gets 404 and nothing is created. It then committed the work
+  (with a "Co-authored-by: Code-Zero" line).
+- **Checked:** the plan only allowed `npm test`, so Code0 did not run the linter. It changed its own code to avoid an
+  unused-variable lint error instead. Afterwards `npm run lint`, Prettier and all 53 tests pass.
+- **Outcome:** a working `POST /api/trails/:id/duplicate` with 3 tests; 53 tests passing.
+
+### What I noticed about working with Code0
+
+- **It needs the code in front of it.** With no folder open it refused to guess, which is the right behaviour.
+- **Line numbers make it easy to check.** Every claim pointed to a real line, so I could compare it with the code.
+- **Plan first, then code.** For the new endpoint I could read and approve the plan before any file changed.
+- **It is honest about limits,** for example the `NaN` case in its own test, but it only runs what the plan allows,
+  so checking lint, formatting and the full test suite afterwards is still my job.
 
 ---
 
