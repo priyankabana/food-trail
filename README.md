@@ -11,6 +11,9 @@ tells you what time you will reach each place, and warns you if a place will be 
 _The demo trail has 8 real food places in Pune. Planning the route brings it from **28.9 km down to 8.1 km**,
 and the "closed when you arrive" warning goes away._
 
+**Live demo: [food-trail.onrender.com](https://food-trail.onrender.com)**. Log in with `demo@foodtrail.app` / `demo1234`, or create your own account.
+_It runs on a free server that sleeps when nobody is using it, so the first visit can take about a minute to load._
+
 ---
 
 ## The problem
@@ -95,6 +98,7 @@ and the planner finds the truly shortest route every time.
 | Place search   | OpenStreetMap Nominatim (called by our server)      | Free place search                                                           |
 | Testing        | Node.js test runner, Supertest, mongodb-memory-server | API tests run against a temporary in-memory database                      |
 | Code quality   | ESLint, Prettier                                    | Same code style everywhere, common mistakes caught early                    |
+| Hosting        | Render (free web service), MongoDB Atlas (free database) | One server for the API and the app; settings are in `render.yaml`      |
 
 ---
 
