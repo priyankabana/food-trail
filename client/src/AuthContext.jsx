@@ -42,6 +42,10 @@ export function AuthProvider({ children }) {
     async register(name, email, password) {
       saveSession(await api('/auth/register', { method: 'POST', body: { name, email, password } }));
     },
+    // credential = the ID token from Google's button; our server checks it
+    async loginWithGoogle(credential) {
+      saveSession(await api('/auth/google', { method: 'POST', body: { credential } }));
+    },
     logout() {
       localStorage.removeItem('token');
       setUser(null);

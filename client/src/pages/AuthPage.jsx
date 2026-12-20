@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 import Field from '../components/Field.jsx';
+import GoogleButton from '../components/GoogleButton.jsx';
 import { fieldError } from '../utils.js';
 
 // One page for both "Log in" and "Sign up"; mode decides which one.
 export default function AuthPage({ mode }) {
   const isSignUp = mode === 'register';
-  const { user, login, register } = useAuth();
+  const { user, login, register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState(null);
@@ -29,6 +30,17 @@ export default function AuthPage({ mode }) {
       setError(err);
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  // Works for both pages: a new Google user gets an account, a known one is logged in
+  async function handleGoogle(credential) {
+    setError(null);
+    try {
+      await loginWithGoogle(credential);
+      navigate('/');
+    } catch (err) {
+      setError(err);
     }
   }
 
@@ -93,6 +105,8 @@ export default function AuthPage({ mode }) {
         <button className="btn btn-primary" disabled={submitting}>
           {submitting ? 'Please wait…' : isSignUp ? 'Sign up' : 'Log in'}
         </button>
+
+        <GoogleButton onCredential={handleGoogle} onError={(message) => setError({ message, details: [] })} />
 
         <p className="muted small center">
           {isSignUp ? 'Already have an account? ' : 'New here? '}

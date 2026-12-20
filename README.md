@@ -39,7 +39,7 @@ On the day itself, you follow the route and tick off each place as you visit it.
 
 ## Features
 
-- **Accounts:** sign up, log in and log out. Passwords are hashed, and login uses JWT tokens.
+- **Accounts:** sign up with email and password, or with **Continue with Google**. Passwords are hashed, and login uses JWT tokens.
 - **Trails:** create, edit and delete trails, each with a name, city, start time, travel mode (walk, scooter or car) and budget.
 - **Food spots:** add a spot by **searching a real place name** or by **tapping the map**. You can edit or remove spots and mark them as visited.
 - **Plan best route:** one click puts the spots in the shortest order.
@@ -94,6 +94,7 @@ and the planner finds the truly shortest route every time.
 | Database       | **MongoDB**, Mongoose                               | A trail and its stops are saved together as one document                    |
 | Validation     | Zod (incoming requests) and Mongoose (database rules) | Two layers: check the request first, and keep the data safe in the database |
 | Login          | JSON Web Tokens (JWT), bcryptjs                     | Stateless login; passwords are never stored as plain text                   |
+| Google sign-in | Google Identity Services (`@react-oauth/google`), `google-auth-library` | One-click sign-in; the server checks Google's token with Google's official library |
 | Security       | Helmet, CORS                                        | Safe HTTP headers; only our frontend may call the API                       |
 | Place search   | OpenStreetMap Nominatim (called by our server)      | Free place search                                                           |
 | Testing        | Node.js test runner, Supertest, mongodb-memory-server | API tests run against a temporary in-memory database                      |
@@ -110,6 +111,8 @@ flowchart LR
     E -- Mongoose --> D[("MongoDB")]
     E -- "place search" --> N["OpenStreetMap<br/>Nominatim"]
     B -- "map images" --> T["OpenStreetMap<br/>tile server"]
+    B -- "Continue with Google" --> G["Google<br/>sign-in"]
+    E -. "checks Google's signature" .-> G
 ```
 
 **What happens inside the API for one request** (for example, clicking _Plan best route_):
@@ -121,6 +124,14 @@ route  →  requireAuth (is the user logged in?)  →  validate (is the data cor
 any error at any step  →  error handler  →  { "error": { "message": "...", "details": [...] } }
 ```
 
+**How "Continue with Google" works:**
+
+1. Google's button signs the person in and gives the page an **ID token**: a short text, signed by Google, that says who they are.
+2. The React app sends this token to `POST /api/auth/google`.
+3. The server checks it with Google's official library: the signature is really Google's, it has not expired, and it was made for **our** Client ID. The browser is never trusted on its own.
+4. The server finds the user (by their Google id, or by the same email if they signed up with a password before) or creates a new one.
+   Then it returns our normal login token, so from here on Google users and password users work exactly the same way.
+
 ### Folder structure
 
 ```
@@ -130,7 +141,7 @@ food-trail/
 │       ├── api.js                fetch helper: adds the token, turns errors into messages
 │       ├── AuthContext.jsx       who is logged in (shared with every page)
 │       ├── pages/                AuthPage, TrailsPage, TrailPage, NotFoundPage
-│       └── components/           TrailMap, StopForm, StopList, TrailSummary, PlaceSearch, ...
+│       └── components/           TrailMap, StopForm, StopList, TrailSummary, PlaceSearch, GoogleButton, ...
 ├── server/                       Express backend
 │   ├── src/
 │   │   ├── config/               environment settings and MongoDB connection
@@ -139,7 +150,7 @@ food-trail/
 │   │   ├── middleware/           requireAuth, validate, errorHandler
 │   │   ├── controllers/          what each API route does
 │   │   ├── routes/               which URL goes to which controller
-│   │   ├── services/             routePlanner, schedule, placeSearch (the main logic)
+│   │   ├── services/             routePlanner, schedule, placeSearch, googleAuth (the main logic)
 │   │   ├── app.js                builds the Express app
 │   │   ├── server.js             connects to MongoDB and starts the server
 │   │   └── seed.js               creates the demo account and sample trail
@@ -150,7 +161,7 @@ food-trail/
 ### Data model
 
 ```
-User   { name, email (unique), password (hashed) }
+User   { name, email (unique), password (hashed; Google accounts have none), googleId (Google accounts only) }
 
 Trail  { user, title, city, startTime, travelMode, budget,
          stops: [ { name, category, lat, lng, mustTry, cost, minutesToSpend,
@@ -166,13 +177,14 @@ means one read and one write, with no joins.
 
 ## API endpoints
 
-All endpoints start with `/api`. Everything except register, login and health needs the header
+All endpoints start with `/api`. Everything except register, the two logins and health needs the header
 `Authorization: Bearer <token>`.
 
 | Method | Endpoint                          | What it does                                     |
 | ------ | --------------------------------- | ------------------------------------------------ |
 | POST   | `/auth/register`                  | Create an account, returns a token               |
 | POST   | `/auth/login`                     | Log in, returns a token                          |
+| POST   | `/auth/google`                    | Log in or sign up with Google's ID token, returns a token |
 | GET    | `/auth/me`                        | The logged-in user                               |
 | GET    | `/trails`                         | My trails (short summary of each)                |
 | POST   | `/trails`                         | Create a trail                                   |
@@ -209,10 +221,13 @@ Every error has the same shape, so the frontend can always show it:
 | Planning with fewer than 2 stops           | 400    | "Add at least 2 stops to plan a route"                      |
 | Broken JSON or an invalid id               | 400    | "Request body is not valid JSON" / "Invalid id"             |
 | Not logged in, or the token expired        | 401    | Sent back to the login page                                 |
-| Wrong email or password                    | 401    | One message for both, so nobody can find out which emails exist |
+| Wrong email or password                    | 401    | One message for both, so the form does not say which one was wrong |
+| Password login on an account made with Google | 401 | "This account uses Google sign-in. Please use "Continue with Google"" |
+| Fake or expired Google token               | 401    | "Google sign-in failed. Please try again"                   |
 | Someone else's trail                       | 404    | "Trail not found" (we do not reveal that it exists)         |
 | Email already registered                   | 409    | "This email is already registered. Try logging in"          |
 | Place search service is down               | 502    | "...You can tap the map instead"                            |
+| Google sign-in is not set up on the server | 503    | "Google sign-in is not set up on this server" (and the button is hidden) |
 | Unexpected server error                    | 500    | A friendly message. The details go only to the server log   |
 
 More safety rules:
@@ -220,6 +235,8 @@ More safety rules:
 - **Only known fields are accepted.** Extra fields are removed. For example, a user cannot change the owner of a trail by sending `"user": "..."`.
 - **Every database query includes the logged-in user**, so one user can never read or change another user's trails.
 - **Passwords** are hashed with bcrypt and are never sent back in any response.
+- **Security headers (Helmet)** allow only the outside services the page really uses: OpenStreetMap map images and
+  Google's sign-in script, frame and popup. Other websites are told our domain, never the full page address.
 - **In the browser**, forms check required fields and number ranges first, then show the server's message under each field.
   If the server cannot be reached, the user sees "Cannot reach the server".
 
@@ -260,6 +277,23 @@ npm run seed
 | `JWT_SECRET`     | a long random text                         | Used to sign login tokens. Keep it secret  |
 | `JWT_EXPIRES_IN` | `7d`                                       | How long a login lasts                     |
 | `CLIENT_URL`     | `http://localhost:5173`                    | The frontend address (for CORS)            |
+| `GOOGLE_CLIENT_ID` | `1234…apps.googleusercontent.com`        | Optional: turns on "Continue with Google" (see below) |
+
+### Google sign-in (optional)
+
+Without these settings the app works normally; the Google button is simply hidden.
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project.
+2. _APIs & Services_ → _OAuth consent screen_: app name, support email, audience **External**. Then **Publish app**
+   (otherwise only the test users you list can sign in).
+3. _Clients_ → _Create client_ → **Web application**. Under _Authorized JavaScript origins_ add `http://localhost:5173`,
+   `http://localhost` and your live address (for example `https://food-trail.onrender.com`).
+4. Put the **Client ID** in two places:
+   - `server/.env`: `GOOGLE_CLIENT_ID=...` (the server checks Google's tokens with it)
+   - `client/.env`: `VITE_GOOGLE_CLIENT_ID=...` (the React app shows the button with it; copy `client/.env.example`)
+
+The Client ID is not a secret (every website with a Google button shows it), and the _client secret_ is not needed.
+Vite only gives the browser settings whose names start with `VITE_`, so server secrets such as `JWT_SECRET` can never reach the browser by mistake.
 
 ## Running the application
 
@@ -295,8 +329,8 @@ All Render settings are in [`render.yaml`](render.yaml).
 2. **Render:** _New_ → _Blueprint_ → choose this repository → paste the connection string as `MONGO_URI` → _Deploy_.
 
 Render then installs everything, builds the React app and starts one server for the API and the app.
-It creates `JWT_SECRET` by itself. The demo account is reset each time the server starts,
-so every visitor gets the same sample trail to plan.
+It creates `JWT_SECRET` by itself. The Google Client ID is written in `render.yaml`, because it is public.
+The demo account is reset each time the server starts, so every visitor gets the same sample trail to plan.
 
 ### Other commands
 
@@ -313,7 +347,7 @@ so every visitor gets the same sample trail to plan.
 
 ### Automated tests: `npm test`
 
-**40 tests, all passing.** They use a temporary in-memory MongoDB, so they never touch your real data.
+**47 tests, all passing.** They use a temporary in-memory MongoDB, so they never touch your real data.
 (The first run downloads a MongoDB binary once, which can take a minute.)
 
 | Test file                | What it checks                                                                                         |
@@ -321,12 +355,13 @@ so every visitor gets the same sample trail to plan.
 | `routePlanner.test.js`   | Distances; "nearest next"; untangling a crossing; every stop kept exactly once; never longer than the original order; **same result as brute force** on small trails |
 | `schedule.test.js`       | Arrival and leaving times; waiting for opening time; "closed" warning; walking slower than scooter       |
 | `auth.test.js`           | Sign-up, password hashing, duplicate email, login, protected routes, broken JSON, unknown routes        |
+| `google.test.js`         | Continue with Google: new account, same account next time, joining an existing account with the same email, no password login for Google accounts, fake token, unverified email, missing token, turned off without a Client ID (Google's check is faked) |
 | `trails.test.js`         | Create, read, update and delete for trails and stops; validation; 15-stop limit; planning saves the new order in MongoDB; direction choice by opening times; privacy between users; ignoring fields users may not change |
 | `places.test.js`         | Place search results and caching, and a 502 when the service is down (the internet call is faked)      |
 
 ```
-ℹ tests 40
-ℹ pass 40
+ℹ tests 47
+ℹ pass 47
 ℹ fail 0
 ```
 
@@ -388,7 +423,8 @@ These user workflows were checked in Chrome, on desktop and phone screen sizes:
 - **Place search depends on a free service.** It allows about one search per second, and it may not know very small eateries. You can always tap the map instead.
 - **Fixed currency (₹)** and **one-day trails only.**
 - **The login token is kept in localStorage.** This keeps the code simple. An httpOnly cookie would be safer against script injection.
-- **No password reset or email verification.**
+- **No password reset or email verification.** One side effect: if someone signs up with another person's email,
+  and the real owner later uses "Continue with Google", both end up in the same account. Verifying emails at sign-up would fix this.
 
 ## Ideas for the future
 

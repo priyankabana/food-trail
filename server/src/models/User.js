@@ -5,8 +5,17 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 50 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    // select: false means the password is never loaded unless we ask for it
-    password: { type: String, required: true, select: false },
+    // select: false means the password is never loaded unless we ask for it.
+    // People who sign up with Google have no password, so it is only required without a googleId.
+    password: {
+      type: String,
+      select: false,
+      required() {
+        return !this.googleId;
+      },
+    },
+    // Google's id for this person. sparse: the unique rule only applies to users who have one.
+    googleId: { type: String, unique: true, sparse: true },
   },
   { timestamps: true },
 );

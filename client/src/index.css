@@ -295,6 +295,26 @@ p.badge {
   max-width: 400px;
   justify-self: center;
 }
+/* "or" with a line on each side, between the form and the Google button */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+.google-button {
+  display: flex;
+  justify-content: center;
+  min-height: 44px; /* keeps the space while Google's button loads */
+}
 
 /* ---------- My trails ---------- */
 .page-header {

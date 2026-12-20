@@ -13,12 +13,22 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 export function createApp() {
   const app = express();
 
-  // Safe HTTP headers. Map images come from OpenStreetMap, so we allow that one image source.
+  // Safe HTTP headers, with exceptions for the only two outside services the page uses:
+  // OpenStreetMap (map images) and Google (the "Continue with Google" script, frame and popup).
   app.use(
     helmet({
       contentSecurityPolicy: {
-        directives: { 'img-src': ["'self'", 'data:', 'https://tile.openstreetmap.org'] },
+        directives: {
+          'img-src': ["'self'", 'data:', 'https://tile.openstreetmap.org'],
+          'script-src': ["'self'", 'https://accounts.google.com/gsi/client'],
+          'frame-src': ['https://accounts.google.com/gsi/'],
+          'connect-src': ["'self'", 'https://accounts.google.com/gsi/'],
+        },
       },
+      // Lets Google's sign-in popup send its answer back to our page
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+      // Google and OpenStreetMap both ask which website is calling them. Send our domain only, never the page.
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     }),
   );
   app.use(cors({ origin: env.clientUrl }));

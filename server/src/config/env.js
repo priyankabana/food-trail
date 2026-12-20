@@ -8,6 +8,8 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  // Optional. Turns on "Continue with Google" (see the README for how to get one)
+  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
 };
 
 if (!env.jwtSecret) {
