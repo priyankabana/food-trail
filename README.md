@@ -446,9 +446,13 @@ These user workflows were checked in Chrome, on desktop and phone screen sizes:
 
 **Honest status at submission time: Code0 did not work for me before the deadline.**
 
-- I installed the Code0 extension in VS Code (version 2.3.5) and tried to use it on this project, starting with the
-  route planner (`server/src/services/routePlanner.js`).
-- My prompts kept loading and I did not get an answer, so I could not use Code0's output in time.
+- I installed the Code0 extension in VS Code (version 2.3.5) and asked it about the route planner in
+  `server/src/services/routePlanner.js`: _"Explain step by step how planBestRoute works. Why is the planned route never
+  longer than the original order? What does the untangle step do?"_
+- Code0 answered with `API Error: 400`. The command-line engine it runs on my Mac (version 2.1.94) was too old for the
+  AI model it uses; version 2.1.280 or newer was needed.
+- I tried to update that engine with Homebrew, but Homebrew first needs newer Xcode Command Line Tools for my macOS
+  version, so I could not fix it before the deadline.
 - I did not want to describe results I did not get, so this section has no Code0 results yet.
 
 **What I planned to do with Code0** (and will do once it works):
